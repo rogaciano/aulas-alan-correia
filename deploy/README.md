@@ -21,7 +21,7 @@ Artefatos:
 
 Use este fluxo quando a VPS ja roda outros projetos Django no Nginx. A aplicacao fica em Docker, presa a `127.0.0.1`, e o Nginx do host faz o proxy. Isso evita expor portas publicas extras e evita subir outro Nginx em container.
 
-Recomendado: usar um subdominio proprio, por exemplo `aulas.seu-dominio.com`. Publicar em uma subpasta de um dominio existente exige configurar `basePath` no Next.js e nao e o caminho mais simples para este projeto.
+Recomendado: usar o subdominio do MVP: `alancorrea.sistema9.com.br`. Publicar em uma subpasta de um dominio existente exige configurar `basePath` no Next.js e nao e o caminho mais simples para este projeto.
 
 1. Clone o repositorio na VPS:
 
@@ -51,7 +51,7 @@ BACKEND_BIND=127.0.0.1
 FRONTEND_BIND=127.0.0.1
 
 DATABASE_URL=postgresql://postgres:troque-esta-senha@postgres:5432/alan_correia_aulas?schema=public
-NEXT_PUBLIC_API_URL=https://aulas.seu-dominio.com/api
+NEXT_PUBLIC_API_URL=https://alancorrea.sistema9.com.br/api
 ```
 
 3. Crie os diretorios persistentes:
@@ -79,13 +79,13 @@ sudo systemctl reload nginx
 No arquivo do Nginx, troque:
 
 ```nginx
-server_name aulas.seu-dominio.com;
+server_name alancorrea.sistema9.com.br;
 ```
 
 6. Crie o admin inicial:
 
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec -e ADMIN_EMAIL=admin@seu-dominio.com -e ADMIN_PASSWORD=troque-esta-senha backend npm run db:seed
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec -e ADMIN_EMAIL=admin@alancorrea.sistema9.com.br -e ADMIN_PASSWORD=troque-esta-senha backend npm run db:seed
 ```
 
 7. Opcionalmente, instale o service systemd que usa o Nginx do host:
@@ -157,7 +157,7 @@ Em desenvolvimento, o seed usa `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `backend/.env
 Em producao, rode manualmente informando variaveis no comando:
 
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec -e ADMIN_EMAIL=admin@seu-dominio.com -e ADMIN_PASSWORD=troque-esta-senha backend npm run db:seed
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec -e ADMIN_EMAIL=admin@alancorrea.sistema9.com.br -e ADMIN_PASSWORD=troque-esta-senha backend npm run db:seed
 ```
 
 ## Atualizacao
