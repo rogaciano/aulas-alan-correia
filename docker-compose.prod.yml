@@ -47,7 +47,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "${BACKEND_PORT:-3001}:3001"
+      - "${BACKEND_BIND:-127.0.0.1}:${BACKEND_PORT:-3001}:3001"
 
   frontend:
     build:
@@ -63,5 +63,4 @@ services:
     depends_on:
       - backend
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
-
+      - "${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_PORT:-3000}:3000"
