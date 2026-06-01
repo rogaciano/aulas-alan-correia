@@ -1,0 +1,17 @@
+[Unit]
+Description=alan-correia-aulas frontend (Next.js)
+After=network.target alan-correia-aulas-backend-node.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/alan-correia-aulas
+EnvironmentFile=/opt/alan-correia-aulas/.env.prod
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/npm run start -w frontend -- -p 3000 -H 127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
