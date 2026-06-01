@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  INSTRUCTOR
+}
+
+enum SessionSubjectType {
+  USER
+  STUDENT
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+enum StudentPlanStatus {
+  ACTIVE
+  CANCELED
+  EXPIRED
+}
+
+enum FinancialTransactionType {
+  CHARGE
+  PAYMENT
+  REFUND
+}
+
+enum FinancialTransactionStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(INSTRUCTOR)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions Session[]
+  uploadedVideos Video[] @relation("UserUploadedVideos")
+
+  @@index([role])
+}
+
+model Student {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String   @unique
+  phone     String?
+  monthlyFeeCents    Int?
+  nextDueAt          DateTime?
+  startAt            DateTime @default(now())
+  passwordHash      String
+  mustChangePassword Boolean @default(true)
+  isActive          Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plans                StudentPlan[]
+  consumptionLogs      ConsumptionLog[]
+  financialTransactions FinancialTransaction[]
+  sessions             Session[]
+
+  @@index([isActive])
+  @@index([nextDueAt])
+  @@index([startAt])
+}
+
+model Session {
+  id          String             @id @default(uuid()) @db.Uuid
+  tokenHash   String             @unique
+  subjectType SessionSubjectType
+  userId      String?            @db.Uuid
+  studentId   String?            @db.Uuid
+  createdAt   DateTime           @default(now())
+  lastUsedAt  DateTime?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+
+  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  student Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@index([studentId])
+  @@index([subjectType])
+}
+
+model Video {
+  id              String   @id @default(uuid()) @db.Uuid
+  title           String
+  description     String?
+  sourceUrl       String
+  storagePath     String?
+  originalFilename String?
+  mimeType        String?
+  sizeBytes       Int?
+  uploadedByUserId String? @db.Uuid
+  durationSeconds Int?
+  isPublished     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  uploadedByUser  User?    @relation("UserUploadedVideos", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  planItems        PlanItem[]
+  consumptionLogs  ConsumptionLog[]
+
+  @@index([isPublished])
+  @@index([uploadedByUserId])
+}
+
+model Plan {
+  id              String          @id @default(uuid()) @db.Uuid
+  name            String
+  description     String?
+  priceCents      Int
+  currency        String          @default("BRL")
+  billingInterval BillingInterval @default(MONTHLY)
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  items                 PlanItem[]
+  students              StudentPlan[]
+  financialTransactions FinancialTransaction[]
+
+  @@index([isActive])
+}
+
+model PlanItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  planId    String   @db.Uuid
+  videoId   String   @db.Uuid
+  position  Int
+  createdAt DateTime @default(now())
+
+  plan  Plan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, position])
+  @@unique([planId, videoId])
+  @@index([videoId])
+}
+
+model StudentPlan {
+  id        String            @id @default(uuid()) @db.Uuid
+  studentId String            @db.Uuid
+  planId    String            @db.Uuid
+  status    StudentPlanStatus @default(ACTIVE)
+  startAt   DateTime          @default(now())
+  endAt     DateTime?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  plan    Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, status])
+  @@index([planId, status])
+  @@unique([studentId, planId])
+}
+
+model ConsumptionLog {
+  id              String   @id @default(uuid()) @db.Uuid
+  studentId       String   @db.Uuid
+  videoId         String   @db.Uuid
+  startedAt       DateTime @default(now())
+  endedAt         DateTime?
+  progressSeconds Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  video   Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+  @@index([videoId, createdAt])
+}
+
+model FinancialTransaction {
+  id                String                   @id @default(uuid()) @db.Uuid
+  studentId         String                   @db.Uuid
+  planId            String?                  @db.Uuid
+  type              FinancialTransactionType
+  status            FinancialTransactionStatus @default(PENDING)
+  amountCents       Int
+  currency          String                   @default("BRL")
+  dueAt             DateTime?
+  paidAt            DateTime?
+  externalReference String?
+  metadata          Json?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  plan    Plan?   @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt])
+  @@index([planId, createdAt])
+  @@index([status])
+}

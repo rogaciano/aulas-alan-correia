@@ -1,0 +1,17 @@
+[Unit]
+Description=alan-correia-aulas (Docker Compose)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/alan-correia-aulas
+EnvironmentFile=/opt/alan-correia-aulas/.env.prod
+ExecStart=/usr/bin/docker compose -f docker-compose.prod.yml -f docker-compose.nginx.yml up -d --build
+ExecStop=/usr/bin/docker compose -f docker-compose.prod.yml -f docker-compose.nginx.yml down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
+

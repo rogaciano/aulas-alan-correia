@@ -1,0 +1,84 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    linear-gradient(90deg, rgba(216, 155, 43, 0.16) 0 1px, transparent 1px 100%),
+    var(--background);
+  background-size: 40px 100%;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid rgba(15, 76, 92, 0.12);
+  border-radius: 8px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow);
+}
+
+.title {
+  font-size: 26px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  color: var(--brand-strong);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--foreground);
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.14);
+}
+
+.input::placeholder {
+  color: rgba(17, 24, 39, 0.6);
+}
+
+.button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: white;
+  font-weight: 650;
+  background: var(--brand);
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(15, 76, 92, 0.18);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(180, 35, 24, 0.18);
+  border-radius: 8px;
+  background: #fff2f0;
+}

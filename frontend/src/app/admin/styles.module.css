@@ -1,0 +1,118 @@
+.shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+  background:
+    linear-gradient(90deg, rgba(15, 76, 92, 0.05) 0 1px, transparent 1px 100%),
+    var(--background);
+  background-size: 34px 100%;
+  color: var(--foreground);
+  color-scheme: light;
+}
+
+.sidebar {
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background: var(--brand-strong);
+  color: #f7fbfc;
+  box-shadow: 16px 0 40px rgba(8, 57, 68, 0.14);
+}
+
+.brand {
+  position: relative;
+  padding: 12px 12px 12px 46px;
+  font-weight: 750;
+  font-size: 17px;
+  letter-spacing: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.brand::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 22px;
+  height: 26px;
+  transform: translateY(-50%);
+  border: 2px solid rgba(255, 255, 255, 0.86);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4px, rgba(216, 155, 43, 0.85) 4px 6px),
+    linear-gradient(#f7fbfc, #dbe8ec);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.navLink {
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  border: 1px solid transparent;
+  color: rgba(247, 251, 252, 0.82);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.navLink:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.navLinkActive {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--brand-strong);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+}
+
+.logout {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.main {
+  padding: 28px;
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid rgba(8, 57, 68, 0.16);
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+  }
+
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .logout {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
