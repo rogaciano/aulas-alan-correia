@@ -8,17 +8,24 @@ Monorepo com:
 - Node.js 20+
 - npm 10+
 
+## Bancos por ambiente
+
+- Desenvolvimento local: SQLite.
+- Producao/deploy: PostgreSQL.
+
+O SQLite existe para facilitar desenvolvimento e testes locais sem depender de Docker ou servidor de banco. Em producao, use PostgreSQL para persistencia, concorrencia e backup.
+
 ## Setup
-1) Instale dependências (workspaces):
+1. Instale dependencias (workspaces):
 
 ```bash
 npm install
 ```
 
-2) Configure variáveis de ambiente:
+2. Configure variaveis de ambiente:
 
-- Copie `.env.example` para `.env` na raiz se quiser documentar/centralizar
-- Para o backend: copie `backend/.env.example` para `backend/.env`
+- Copie `.env.example` para `.env` na raiz se quiser documentar/centralizar.
+- Para o backend: copie `backend/.env.example` para `backend/.env`.
 - Para o frontend (Next): crie `frontend/.env.local` com:
 
 ```env
@@ -34,44 +41,46 @@ npm run dev
 - Frontend: http://localhost:3000
 - Backend: http://localhost:3001/health
 
-## Banco de dados (Desenvolvimento: SQLite)
+## Banco de dados (desenvolvimento: SQLite)
 
-No desenvolvimento, o backend usa SQLite por padrão (arquivo local).
+No desenvolvimento, o backend usa SQLite por padrao (arquivo local). Nao publique o arquivo `.db`; ele e gerado localmente.
 
-1) Garanta que `backend/.env` exista (copie de `backend/.env.example`). O padrão é:
+1. Garanta que `backend/.env` exista (copie de `backend/.env.example`). O padrao e:
 
 ```env
 DATABASE_URL=file:./prisma/dev.db
 ```
 
-2) Crie/atualize o schema no SQLite:
+2. Crie/atualize o schema no SQLite:
 
 ```bash
 npm run db:dev -w backend
 ```
 
-3) Rode o seed do admin:
+3. Rode o seed do admin:
 
 ```bash
 npm run db:seed -w backend
 ```
 
-## Banco de dados (Produção: PostgreSQL)
+## Banco de dados (producao: PostgreSQL)
 
-1) Suba o Postgres via Docker (local/prod):
+Em producao, use PostgreSQL. Nao use SQLite no deploy.
 
-```bash
-docker compose up -d
+1. Configure `DATABASE_URL` com uma URL PostgreSQL, como:
+
+```env
+DATABASE_URL=postgresql://postgres:troque-esta-senha@postgres:5432/alan_correia_aulas?schema=public
 ```
 
-Por padrão, o Postgres fica acessível em `localhost:5433` (para evitar conflito com instalações locais). Ajuste via `POSTGRES_PORT` e `DATABASE_URL` no `.env`.
-
-2) Rode migrações e seed do admin no backend:
+2. Rode migracoes e seed do admin no backend:
 
 ```bash
 DB_PROVIDER=postgres npm run db:migrate -w backend
 npm run db:seed -w backend
 ```
+
+Para deploy em VPS com Docker, veja [deploy/README.md](./deploy/README.md).
 
 ## Build
 
